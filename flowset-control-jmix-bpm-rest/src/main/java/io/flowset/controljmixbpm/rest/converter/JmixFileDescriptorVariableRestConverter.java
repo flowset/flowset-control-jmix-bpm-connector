@@ -19,6 +19,12 @@ import org.springframework.stereotype.Component;
 @Component("fsc_JmixFileDescriptorVariableRestConverter")
 public class JmixFileDescriptorVariableRestConverter implements RestVariableConverter {
 
+    protected final ControlJmixVariableValueConverter jmixVariableValueConverter;
+
+    public JmixFileDescriptorVariableRestConverter(ControlJmixVariableValueConverter jmixVariableValueConverter) {
+        this.jmixVariableValueConverter = jmixVariableValueConverter;
+    }
+
     @Override
     public String getRestTypeName() {
         return "file-description";
@@ -31,7 +37,7 @@ public class JmixFileDescriptorVariableRestConverter implements RestVariableConv
 
     @Override
     public Object getVariableValue(EngineRestVariable result) {
-        return null;
+        return jmixVariableValueConverter.toFileDescription(result);
     }
 
     @Override

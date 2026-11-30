@@ -11,6 +11,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.api.FlowableObjectNotFoundException;
 import org.flowable.engine.HistoryService;
+import org.flowable.engine.history.HistoricDetail;
+import org.flowable.engine.history.HistoricVariableUpdate;
 import org.flowable.rest.service.api.RestResponseFactory;
 import org.flowable.rest.service.api.engine.variable.RestVariable;
 import org.flowable.rest.service.api.history.HistoricVariableInstanceResponse;
@@ -32,6 +34,7 @@ import java.io.ObjectOutputStream;
  *     <li>/control/runtime/variable-instances/{varInstanceId}/data</li>
  *     <li>/control/history/historic-variable-instances/{varInstanceId}</li>
  *     <li>/control/history/historic-variable-instances/{varInstanceId}/data</li>
+ *     <li>/control/history/historic-detail/{detailId}/data</li>
  * </ol>
  */
 @RestController("fsc_VariableInstanceControlRestController")
@@ -74,6 +77,31 @@ public class VariableInstanceControlRestController extends VariableInstanceBaseR
         HistoricVariableInstance variableInstance = getHistoricVariableInstanceFromRequest(varInstanceId);
 
         return getVariableDataByteArray(variableInstance, response);
+    }
+
+    @ResponseBody
+    @GetMapping(value = "/history/historic-detail/{detailId}/data")
+    public byte[] getHistoricDetailData(@ApiParam(name = "detailId") @PathVariable String detailId,
+                                        HttpServletResponse response) {
+        HistoricVariableUpdate variableUpdate = getHistoricVariableUpdateFromRequest(detailId);
+
+        return getVariableDataByteArray(variableUpdate.getValue(), variableUpdate.getVariableName(),
+                variableUpdate.getId(), RestResponseFactory.VARIABLE_HISTORY_DETAIL, response);
+    }
+
+    protected HistoricVariableUpdate getHistoricVariableUpdateFromRequest(String detailId) {
+        HistoricDetail historicDetail = historyService.createHistoricDetailQuery()
+                .id(detailId)
+                .singleResult();
+        if (!(historicDetail instanceof HistoricVariableUpdate variableUpdate)) {
+            throw new FlowableObjectNotFoundException("Could not find a variable update with id '" + detailId + "'.");
+        }
+
+        if (restApiInterceptor != null) {
+            restApiInterceptor.accessHistoryDetailById(historicDetail);
+        }
+
+        return variableUpdate;
     }
 
     protected VariableInstance getVariableInstanceFromRequest(String variableInstanceId) {

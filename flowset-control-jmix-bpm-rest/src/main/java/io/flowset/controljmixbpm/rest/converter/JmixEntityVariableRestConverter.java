@@ -26,10 +26,13 @@ public class JmixEntityVariableRestConverter implements RestVariableConverter {
 
     private final ObjectMapper objectMapper;
     private final MetadataTools metadataTools;
+    private final ControlJmixVariableValueConverter jmixVariableValueConverter;
 
-    public JmixEntityVariableRestConverter(MetadataTools metadataTools) {
+    public JmixEntityVariableRestConverter(MetadataTools metadataTools,
+                                           ControlJmixVariableValueConverter jmixVariableValueConverter) {
         this.objectMapper = new ObjectMapper();
         this.metadataTools = metadataTools;
+        this.jmixVariableValueConverter = jmixVariableValueConverter;
     }
 
     @Override
@@ -44,7 +47,7 @@ public class JmixEntityVariableRestConverter implements RestVariableConverter {
 
     @Override
     public Object getVariableValue(EngineRestVariable result) {
-        return null;
+        return jmixVariableValueConverter.toEntity(result);
     }
 
     @Override
